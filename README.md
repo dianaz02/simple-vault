@@ -57,3 +57,19 @@
   - проверяет совпадение `position_mint` с сохранённым в `VaultState` (`WrongPool`);
   - сбрасывает `position_mint = Pubkey::default()`;
   - выставляет `in_market = vault_token_account_b.amount > 0` (если на счёте остался `tSOL`, перед `sync_vault` выполняется обратный своп `tSOL -> tUSDC`).
+
+  ## Неделя 14: Web-интерфейс (MVP)
+
+Сайт в папке `app/` (`Vite` + `React`) для работы с `simple_vault` (`BP9kacYsYCFNeQrfZ7EWP6TQieeNN5yAoNij28o2Re1Z`) на Solana Devnet без терминала:
+
+- **Кошелёк (`app/src/lib/wallet.ts`)**: подключение Phantom напрямую через `window.phantom.solana` (в режиме Testnet Mode / Solana Devnet) и тестовый кошелёк в `localStorage` только в режиме `yarn dev`.
+- **Состояние Vault и ограничения (`app/src/App.tsx`, `app/src/lib/vault.ts`)**: отображение объёма токенов в vault (`tUSDC` `5ZFd1Vovc58nXLkRPLeNhoMK6rjt97TR8TVHNb6yZxPM`), выпущенных `shares`, цены 1 `share` и режима (`Обычный` / `Деньги в рынке`). При `in_market = true` ввод и вывод отключены с пояснением (операции в пуле Raydium CLMM `ENubeymJf6vwW1PqufSS3ziJt7pzpEnisiNwH71udPrf` и `sync_vault` выполняются скриптами/тестами).
+- **Карточка, ввод и вывод (`app/src/lib/math.ts`, `app/src/lib/amount.ts`, `app/src/lib/errors.ts`)**: создание карточки пользователя (`create_user_card`), расчёт `shares` при депозите и `TOKEN_A` при выводе на `bigint` (без `float`), проверка баланса и минимальных сумм, понятные сообщения об ошибках контракта и кошелька.
+
+### Запуск сайта и тестов
+
+```bash
+cd app
+yarn install
+yarn test
+yarn dev
