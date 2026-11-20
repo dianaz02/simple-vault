@@ -36,3 +36,24 @@
 * Через `@raydium-io/raydium-sdk-v2` и программу Raydium CLMM (`DRayAUgENGQBKVaX8owNhgzkEDyoHTGVEGHVJT1E9pfH`, конфиг `CD4aJtX11cqTCAc83nxSPkkh5JW2yjD6uwHeovjqQ1qu`) инициализирован пул на Devnet (`devnet-pool.json` добавлен в `.gitignore`).
 * **Pool ID:** `ENubeymJf6vwW1PqufSS3ziJt7pzpEnisiNwH71udPrf`
 * `create_pool tx`: `4tmVGmADydPHXjeHRY6AME3EsCrDTmRTjqnXX3Y1szBU6LDkGuo5zuAhdb948Rpgk12dofatVNfGpsegGpB3GiB6`
+
+## Неделя 12: Подключение пары токенов, Swap и режим `in_market`
+
+- **Привязка второго токена пары (`add_pair_token`)**: инициализирует `token_mint_b` (`tSOL`) и PDA-аккаунт `vault_token_account_b` (`seeds = [b"vault_tokens_b", token_mint_b.key()]`), защищая от повторной установки (`PairTokenAlreadySet`) или некорректного пула (`WrongPool`).
+- **Свопы через Raydium CLMM (`swap`)**:
+  - проверяет права администратора, наличие `token_mint_b` и отсутствие открытой позиции ликвидности (`PositionOpen`);
+  - поддерживает передачу `amount_in = u64::MAX` для использования всего баланса активного токен-аккаунта vault (`tUSDC` при `a_to_b = true` или `tSOL` при `a_to_b = false`);
+  - переводит vault в состояние `in_market = true` (блокируя обычные `deposit` и `withdraw` на время работы в рынке).
+- **Синхронизация баланса (`sync_vault`)**: разрешает выход из `in_market = false` и обновление `total_tokens` только при закрытой позиции (`position_mint == Pubkey::default()`) и нулевом остатке `vault_token_account_b` (`TokenBNotZero`).
+
+---
+
+## Неделя 13: Управление позицией ликвидности (`open_liquidity` / `close_liquidity`)
+
+- **Открытие позиции (`open_liquidity`)**:
+  - проверяет права администратора, `liquidity_delta > 0`, корректность диапазона тиков (`tick_lower_index < tick_upper_index`) и отсутствие уже открытой позиции (`PositionAlreadyOpen`);
+  - сохраняет `position_mint` в `VaultState` и переводит vault в `in_market = true`.
+- **Закрытие позиции (`close_liquidity`)**:
+  - проверяет совпадение `position_mint` с сохранённым в `VaultState` (`WrongPool`);
+  - сбрасывает `position_mint = Pubkey::default()`;
+  - выставляет `in_market = vault_token_account_b.amount > 0` (если на счёте остался `tSOL`, перед `sync_vault` выполняется обратный своп `tSOL -> tUSDC`).
