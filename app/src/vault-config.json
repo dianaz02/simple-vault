@@ -1,0 +1,12 @@
+{
+  "cluster": "devnet",
+  "rpcUrl": "https://api.devnet.solana.com",
+  "programId": "BP9kacYsYCFNeQrfZ7EWP6TQieeNN5yAoNij28o2Re1Z",
+  "poolId": "ENubeymJf6vwW1PqufSS3ziJt7pzpEnisiNwH71udPrf",
+  "tokenAMint": "5ZFd1Vovc58nXLkRPLeNhoMK6rjt97TR8TVHNb6yZxPM",
+  "tokenASymbol": "tUSDC",
+  "tokenADecimals": 6,
+  "tokenBMint": "4LDp9VmxQ8yTVBLyKYHyQjoQ6Cfdfs59vpXz3hLT7TYk",
+  "tokenBSymbol": "tSOL",
+  "shareDecimals": 6
+}
