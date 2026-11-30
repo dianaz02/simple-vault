@@ -1,0 +1,6 @@
+﻿target/
+.anchor/
+node_modules/
+*.keypair.json
+id.json
+id2.json
